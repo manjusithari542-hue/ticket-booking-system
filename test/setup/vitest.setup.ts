@@ -16,4 +16,4 @@ if (!process.env.TEST_DATABASE_URL) {
   throw new Error("TEST_DATABASE_URL is not set; cannot run tests safely");
 }
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
-process.env.NODE_ENV = "test";
+(process.env as Record<string, string>).NODE_ENV = "test";

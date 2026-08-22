@@ -71,3 +71,31 @@ A running log of what changed and what broke, appended after each phase (per PLA
   Next's split pattern (node-only import gated by `NEXT_RUNTIME === "nodejs"`).
 - `server-only` throws under Vitest; aliased to an empty stub in `vitest.config.ts`.
 - `ttl-race.ts` proof deferred to Phase 3 (it needs the booking/checkout path).
+
+## Phase 3 — Booking, cancellation, outbox, QR ✅
+
+**Changed**
+- `createBooking` re-locks + re-checks the held seats inside the transaction, writes Booking +
+  BookingSeat + BOOKED status, and enqueues the confirmation email to the outbox in the SAME
+  transaction. Idempotency-Key supported. `cancelBooking` (owner-only) releases seats through a
+  `reallocateOrRelease` seam that Phase 4 turns into the offer cascade.
+- Signed QR: token = `bookingRef.HMAC(bookingRef, QR_SECRET)`; PNG generated server-side, attached
+  inline via `cid:qr`. `verifyAndScanTicket` validates the signature first, marks scanned once,
+  rejects reuse with the first scan's timestamp.
+- Transactional outbox worker: claims with `FOR UPDATE SKIP LOCKED`, exponential backoff + jitter
+  (1m/5m/25m/2h/12h), dead-letter after 5, idempotent dispatch (stores providerMessageId), stale
+  PROCESSING reclaim. Email behind a provider interface: console / ethereal / resend.
+- Routes: `POST/GET /api/bookings`, `GET /api/bookings/:id`, `POST /api/bookings/:id/cancel`,
+  `GET /api/tickets/verify/:token` (organiser/admin only). Outbox worker added to the scheduler.
+
+**Check** — ✅
+- `ttl-race` proof (12 iterations, reaper stopped): **exactly one owner every time, 0 violations**;
+  output committed to `docs/proof/ttl-race.txt`.
+- Vitest now **29 tests**: bookings (incl. 403 cancel-another, integer revenue, expired-hold 410),
+  tickets (verify once / tampered / already-used), outbox (SENT + dead-letter + email-down).
+- Live HTTP: login → hold → **book (BX-Q1Z17A, ₹440)** → outbox drains → console email with a
+  3.2KB `ticket.png` (`cid:qr`) → `outbox_sent` with provider id.
+
+**Broke / notes**
+- Dev scheduler had started before the outbox timer existed; the globalThis guard blocks a
+  hot-reload restart, so a manual dev-server restart was needed to boot the outbox worker.

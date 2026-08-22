@@ -19,7 +19,7 @@ if (!testUrl) {
 
 // Point every downstream tool (prisma CLI, the client below) at the test DB.
 process.env.DATABASE_URL = testUrl;
-process.env.NODE_ENV = "test";
+(process.env as Record<string, string>).NODE_ENV = "test";
 
 async function main() {
   execSync("npx prisma db push --skip-generate --accept-data-loss", { stdio: "inherit" });
