@@ -95,12 +95,16 @@ export const Errors = {
   idempotencyReused: (message = "Idempotency-Key was already used with a different request") =>
     new AppError({ code: ErrorCodes.IDEMPOTENCY_KEY_REUSED, httpStatus: 409, message }),
 
-  seatsTaken: (unavailable: string[]) =>
+  seatsTaken: (unavailable: { seatId: string; label: string }[]) =>
     new AppError({
       code: ErrorCodes.SEATS_TAKEN,
       httpStatus: 409,
       message: "One or more selected seats are no longer available",
-      details: { unavailable },
+      // `unavailable` = seat IDs (the API contract); labels for display.
+      details: {
+        unavailable: unavailable.map((u) => u.seatId),
+        unavailableLabels: unavailable.map((u) => u.label),
+      },
     }),
 
   holdExpired: (message = "This hold has expired") =>
@@ -118,8 +122,8 @@ export const Errors = {
   showStarted: (message = "This show has already started") =>
     new AppError({ code: ErrorCodes.SHOW_STARTED, httpStatus: 409, message }),
 
-  lockTimeout: (message = "The system is busy; please retry") =>
-    new AppError({ code: ErrorCodes.LOCK_TIMEOUT, httpStatus: 409, message }),
+  lockTimeout: (message = "The system is busy; please retry", details?: unknown) =>
+    new AppError({ code: ErrorCodes.LOCK_TIMEOUT, httpStatus: 409, message, details }),
 
   alreadyWaitlisted: (message = "You are already on the waitlist for this category") =>
     new AppError({ code: ErrorCodes.ALREADY_WAITLISTED, httpStatus: 409, message }),

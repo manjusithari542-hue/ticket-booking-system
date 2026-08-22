@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Placeholder tokens — replaced with the justified DESIGN.md palette in Phase 6. */
+:root {
+  --ink: #1a1a1a;
+  --paper: #ffffff;
+  --marquee: #b3122b;
+  --gild: #b8873a;
+  --house: #0e1116;
+  --house-2: #171c24;
+  --stage: #e8b34a;
+  --stub: #f5f0e6;
+  --line: #e2ddd3;
+  --muted: #6b6b6b;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+}

@@ -38,7 +38,9 @@ export async function criticalTx<T>(
       await tx.$executeRawUnsafe(`SET LOCAL statement_timeout = '${stmtMs}ms'`);
       return fn(tx);
     },
-    { maxWait: 5000, timeout: stmtMs + 2000 },
+    // maxWait is the time to acquire a pooled connection before erroring; kept
+    // generous so the 100-parallel concurrency proofs queue rather than fail.
+    { maxWait: 10_000, timeout: stmtMs + 2000 },
   );
 }
 
@@ -58,18 +60,19 @@ export function translatePgError(err: unknown): AppError | undefined {
         ? (err.meta as { code?: string }).code
         : undefined);
     if (pgCode === PgError.DEADLOCK_DETECTED) {
-      return Errors.lockTimeout("Deadlock detected; please retry");
+      return Errors.lockTimeout("Deadlock detected; please retry", { pgCode: PgError.DEADLOCK_DETECTED });
     }
     if (pgCode === PgError.LOCK_NOT_AVAILABLE || pgCode === PgError.QUERY_CANCELED) {
-      return Errors.lockTimeout();
+      return Errors.lockTimeout("The system is busy; please retry", { pgCode });
     }
   }
   // Raw query errors surface the SQLSTATE in the message.
   const msg = err instanceof Error ? err.message : String(err);
-  if (msg.includes(PgError.DEADLOCK_DETECTED)) return Errors.lockTimeout("Deadlock detected; please retry");
-  if (msg.includes(PgError.LOCK_NOT_AVAILABLE) || msg.includes(PgError.QUERY_CANCELED)) {
-    return Errors.lockTimeout();
+  if (msg.includes(PgError.DEADLOCK_DETECTED)) {
+    return Errors.lockTimeout("Deadlock detected; please retry", { pgCode: PgError.DEADLOCK_DETECTED });
   }
+  if (msg.includes(PgError.LOCK_NOT_AVAILABLE)) return Errors.lockTimeout("The system is busy; please retry", { pgCode: PgError.LOCK_NOT_AVAILABLE });
+  if (msg.includes(PgError.QUERY_CANCELED)) return Errors.lockTimeout("The system is busy; please retry", { pgCode: PgError.QUERY_CANCELED });
   if (msg.includes(PgError.UNIQUE_VIOLATION)) return Errors.conflict("A uniqueness constraint was violated");
   return undefined;
 }
