@@ -41,3 +41,33 @@ A running log of what changed and what broke, appended after each phase (per PLA
 
 **Broke / notes**
 - None. `package.json#prisma` seed config prints a Prisma 7 deprecation warning (harmless on 6.x).
+
+## Phase 2 — Holds, TTL, concurrency (highest-graded) ✅
+
+**Changed**
+- `createHold` (src/server/holds/service.ts): sorts seat IDs ascending, one
+  `SELECT … ORDER BY "seatId" FOR UPDATE OF ss` over the whole set, verifies each is
+  claimable (AVAILABLE or an already-expired HELD), then claims all-or-nothing. Deterministic
+  lock order ⇒ no deadlock. Idempotency-Key committed atomically with the hold.
+- `releaseHold` (holder-only, idempotent) and `extendHold` (once, holder-only, audit-logged).
+- Availability is a query predicate: seat-map SQL computes HELD only while `heldUntil > now()`
+  (src/server/seatmap/get-seatmap.ts) — expired holds read AVAILABLE with no scheduler involved.
+- Reaper (30s, `FOR UPDATE SKIP LOCKED`) only normalises rows + emits SSE diffs; correctness
+  does not depend on it. In-process bus + append-only `SeatEvent` version log for SSE.
+- In-process scheduler booted via `instrumentation.ts` → `instrumentation-node.ts` (node-runtime
+  only, so the edge bundle never sees node: imports). Per-user/show hold rate limit.
+- Routes: `POST /api/holds`, `DELETE /api/holds/:token`, `POST /api/holds/:token/extend`,
+  `GET /api/shows/:id/seats`.
+
+**Check** — ✅ All green, output committed to `docs/proof/`:
+- `single-seat`: 100 parallel holds on one seat → **1 success, 99 clean 409s, 1 HELD row** (633ms).
+- `multi-seat`: 20 parallel overlapping 4-seat blocks (half sent reversed) → **2 disjoint winners,
+  18 × 409, 0 deadlocks, 0 oversell, 0 partial claims** (221ms).
+- Vitest (real test DB): 15 tests pass — holds/TTL/extend/release/idempotency, authz 401/403, money.
+- Live API verified: seat map 200 w/ effective status; sold-out show `soldOut:true`; unauth hold 401.
+
+**Broke / notes**
+- `instrumentation.ts` first failed compiling for the **edge** runtime (node:crypto). Fixed with
+  Next's split pattern (node-only import gated by `NEXT_RUNTIME === "nodejs"`).
+- `server-only` throws under Vitest; aliased to an empty stub in `vitest.config.ts`.
+- `ttl-race.ts` proof deferred to Phase 3 (it needs the booking/checkout path).
