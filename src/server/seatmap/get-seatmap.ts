@@ -61,7 +61,11 @@ export async function getSeatMap(showId: string, viewerUserId?: string | null) {
         WHEN ss.status = 'HELD' AND ss."heldUntil" > now() THEN 'HELD'
         ELSE 'AVAILABLE'
       END) AS status,
-      (ss.status = 'HELD' AND ss."heldUntil" > now() AND ss."heldByUserId" = ${viewer}) AS mine,
+      ((ss.status = 'HELD' AND ss."heldUntil" > now() AND ss."heldByUserId" = ${viewer})
+        OR (ss.status = 'BOOKED' AND EXISTS (
+          SELECT 1 FROM "BookingSeat" bs JOIN "Booking" b ON b.id = bs."bookingId"
+          WHERE bs."showSeatId" = ss.id AND b."userId" = ${viewer} AND b.status = 'CONFIRMED'
+        ))) AS mine,
       (ss.status = 'HELD' AND ss."heldUntil" > now() AND ss."reservedForEntryId" IS NOT NULL) AS "heldByOffer",
       (CASE WHEN ss.status = 'HELD' AND ss."heldUntil" > now() THEN ss."heldUntil" ELSE NULL END) AS "heldUntil"
     FROM "ShowSeat" ss
