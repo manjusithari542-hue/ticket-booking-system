@@ -2,6 +2,7 @@ import { env } from "@/lib/env";
 import { log } from "@/lib/logger";
 import { runReaperOnce } from "@/server/holds/reaper";
 import { runOutboxOnce } from "@/server/outbox/worker";
+import { expireOffersOnce } from "@/server/waitlist/expire-offers";
 
 /**
  * In-process scheduler for the reaper (and, from later phases, the outbox worker
@@ -27,6 +28,7 @@ export function startScheduler(): void {
   const timers: NodeJS.Timeout[] = [];
 
   timers.push(every(env.REAPER_INTERVAL_MS, "reaper", runReaperOnce));
+  timers.push(every(env.REAPER_INTERVAL_MS, "offers", expireOffersOnce));
   timers.push(every(env.OUTBOX_WORKER_INTERVAL_MS, "outbox", () => runOutboxOnce()));
 
   g.__schedulerTimers = timers;
