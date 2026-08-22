@@ -1,6 +1,7 @@
 import { env } from "@/lib/env";
 import { log } from "@/lib/logger";
 import { runReaperOnce } from "@/server/holds/reaper";
+import { runOutboxOnce } from "@/server/outbox/worker";
 
 /**
  * In-process scheduler for the reaper (and, from later phases, the outbox worker
@@ -26,9 +27,13 @@ export function startScheduler(): void {
   const timers: NodeJS.Timeout[] = [];
 
   timers.push(every(env.REAPER_INTERVAL_MS, "reaper", runReaperOnce));
+  timers.push(every(env.OUTBOX_WORKER_INTERVAL_MS, "outbox", () => runOutboxOnce()));
 
   g.__schedulerTimers = timers;
-  log.info("scheduler_started", { reaperMs: env.REAPER_INTERVAL_MS });
+  log.info("scheduler_started", {
+    reaperMs: env.REAPER_INTERVAL_MS,
+    outboxMs: env.OUTBOX_WORKER_INTERVAL_MS,
+  });
 }
 
 export function stopScheduler(): void {
