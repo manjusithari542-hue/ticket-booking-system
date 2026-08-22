@@ -1,0 +1,25 @@
+
+
+
+────────────────────────────────────────────────────────────────────────
+  multi-seat.ts — 20 parallel overlapping 4-seat blocks
+────────────────────────────────────────────────────────────────────────
+  started 2026-08-22T15:53:29.234Z
+  show="The Grand Budapest Hotel"  pool=[A3,A8,B1,B2,B3,B4,B5,B6]  requests=20 × 4 seats
+  half the requests send seat IDs in REVERSED order (D7→D4) to
+  mirror the classic deadlock setup; the service sorts before locking.
+
+  completed in 221ms
+  outcomes: 2 success, 18 SEATS_TAKEN, 0 deadlock, 0 lock-timeout, 0 other
+  winners held 8 seats total (2 × 4 = 8)
+
+  assertions:
+  [PASS] zero deadlock errors (40P01): got 0, expected 0
+  [PASS] no seat won by two holds (no oversell): got 0, expected 0
+  [PASS] no partial claims (winners hold all 4): got 0, expected 0
+  [PASS] DB shows no seat HELD by two rows: got 0, expected 0
+  [PASS] held-seat total equals winners × block size: got 8, expected 8
+  [PASS] at least one hold succeeded: got true, expected true
+  [PASS] no unexpected errors: got 0, expected 0
+
+  RESULT: PASS ✅

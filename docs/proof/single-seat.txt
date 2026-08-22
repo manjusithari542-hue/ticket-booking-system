@@ -1,0 +1,20 @@
+
+
+
+────────────────────────────────────────────────────────────────────────
+  single-seat.ts — 100 parallel holds on one seat
+────────────────────────────────────────────────────────────────────────
+  started 2026-08-22T15:53:26.991Z
+  show="The Grand Budapest Hotel"  seat=A2  contenders=100
+
+  completed in 500ms
+  outcomes: 1 success, 99 SEATS_TAKEN(409), 0 other
+
+  assertions:
+  [PASS] exactly one hold succeeded: got 1, expected 1
+  [PASS] the other 99 were clean 409 SEATS_TAKEN: got 99, expected 99
+  [PASS] no unexpected errors: got 0, expected 0
+  [PASS] exactly one HELD row for the seat: got 1, expected 1
+  [PASS] no seat oversold to BOOKED: got 0, expected 0
+
+  RESULT: PASS ✅
