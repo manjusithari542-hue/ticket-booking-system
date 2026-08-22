@@ -1,0 +1,40 @@
+# Local Postgres for the ticket booking system.
+# One container hosts two databases: `ticketing` (app) and `ticketing_test` (Vitest).
+# A separate real Postgres is non-negotiable: the no-oversell guarantee is a partial
+# unique index + row locks + transactions, none of which SQLite can demonstrate.
+#
+#   docker compose up -d        # start
+#   docker compose down         # stop (keeps data)
+#   docker compose down -v      # stop and wipe (re-runs initdb, recreates test db)
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ticketing_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ticketing
+      POSTGRES_PASSWORD: ticketing
+      POSTGRES_DB: ticketing
+      # Deterministic ordering for the seat-lock proofs; UTC everywhere.
+      TZ: UTC
+      PGTZ: UTC
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=200"
+    ports:
+      # Host 5434 -> container 5432, to avoid clashing with any local Postgres
+      # or other project's container already bound to 5432/5433.
+      - "5434:5432"
+    volumes:
+      - ticketing_pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ticketing -d ticketing"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  ticketing_pgdata:
+    name: ticketing_pgdata
