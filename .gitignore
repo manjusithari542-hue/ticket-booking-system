@@ -38,4 +38,4 @@ yarn-error.log*
 .idea
 
 # the brief PDF is kept out of the source zip deliverable
-"Ticket_Booking_System (2).pdf"
+Ticket_Booking_System*.pdf
