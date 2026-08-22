@@ -2,22 +2,150 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Placeholder tokens — replaced with the justified DESIGN.md palette in Phase 6. */
+/* ─────────────────────────────────────────────────────────────────────────
+   Box Office design tokens — see DESIGN.md.
+   Front-of-house is a light, warm ticket-stock surface (:root).
+   The auditorium (.auditorium) is a dark house where the stage is the light.
+   ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --ink: #1a1a1a;
-  --paper: #ffffff;
+  /* named palette (6) + derived neutrals */
+  --paper: #f4eee1;
+  --paper-2: #fbf7ee;
+  --ink: #1c1917;
   --marquee: #b3122b;
-  --gild: #b8873a;
-  --house: #0e1116;
-  --house-2: #171c24;
-  --stage: #e8b34a;
-  --stub: #f5f0e6;
-  --line: #e2ddd3;
-  --muted: #6b6b6b;
+  --gild: #b0842f;
+  --house: #141110;
+  --house-2: #1f1a17;
+  --stage: #e9b84c;
+  --line: #e2d9c6;
+  --muted: #77705f;
+  --stub: #f7f2e7;
+
+  --focus: var(--marquee);
+  color-scheme: light;
 }
 
+* {
+  box-sizing: border-box;
+}
 html,
 body {
   padding: 0;
   margin: 0;
 }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+}
+
+.font-mono,
+.tabular {
+  font-family: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keyboard focus ring — visible on both surfaces. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Marquee lettering — spaced small caps used for eyebrows/labels. */
+.eyebrow {
+  font-family: var(--font-body), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--marquee);
+}
+
+/* ── The auditorium: dark seat-map surface ─────────────────────────────── */
+.auditorium {
+  --bg: var(--house);
+  --fg: #ece5d7;
+  --panel: var(--house-2);
+  --hair: #322b25;
+  --dim: #9c9080;
+  --seat-stroke: #6f6555;
+  --seat-booked: #2b2620;
+  --seat-selected: var(--gild);
+  --seat-ring: var(--marquee);
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(233, 184, 76, 0.10), transparent 60%),
+    var(--house);
+  color: var(--fg);
+}
+
+/* Perforated tear-off edge for the ticket stub (a mask, not an image). */
+.perf-x {
+  -webkit-mask-image: radial-gradient(circle 7px at 7px 50%, transparent 6px, #000 6.5px);
+  mask-image: radial-gradient(circle 7px at 7px 50%, transparent 6px, #000 6.5px);
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: repeat-y;
+  -webkit-mask-size: 14px 20px;
+  mask-size: 14px 20px;
+}
+.perf-y {
+  background-image: radial-gradient(circle 6px at 50% 0, transparent 5px, currentColor 5.5px);
+  background-size: 20px 12px;
+  background-repeat: repeat-x;
+  height: 12px;
+}
+
+/* Hatched fill for "held by someone else" (accessible: pattern, not colour). */
+.hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--dim) 0,
+    var(--dim) 1.5px,
+    transparent 1.5px,
+    transparent 5px
+  );
+}
+
+/* Skeleton shimmer (respects reduced motion below). */
+.skeleton {
+  background: linear-gradient(90deg, var(--line) 25%, var(--paper-2) 37%, var(--line) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+.stub-in {
+  animation: stub-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes stub-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Thin scrollbars inside the map. */
+.scroll-slim::-webkit-scrollbar { height: 10px; width: 10px; }
+.scroll-slim::-webkit-scrollbar-thumb { background: #3a332c; border-radius: 6px; }
