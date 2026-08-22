@@ -28,9 +28,18 @@ async function main() {
   const prisma = new PrismaClient();
   const sql = readFileSync(resolve("prisma/constraints.sql"), "utf8");
   for (const stmt of splitSql(sql)) await prisma.$executeRawUnsafe(stmt);
+
+  // Start every test run from a clean slate so suites are deterministic and
+  // independent of data left by previous runs.
+  await prisma.$executeRawUnsafe(`
+    TRUNCATE TABLE "SeatEvent","BookingSeat","Booking","WaitlistEntry","ShowSeat",
+      "ShowCategoryPrice","Show","Seat","SeatCategory","SeatLayout","Venue",
+      "OutboxEvent","IdempotencyKey","AuditLog","User"
+    RESTART IDENTITY CASCADE
+  `);
   await prisma.$disconnect();
   // eslint-disable-next-line no-console
-  console.log("✓ test database ready");
+  console.log("✓ test database ready (clean)");
 }
 
 main().catch((err) => {

@@ -99,3 +99,29 @@ A running log of what changed and what broke, appended after each phase (per PLA
 **Broke / notes**
 - Dev scheduler had started before the outbox timer existed; the globalThis guard blocks a
   hot-reload restart, so a manual dev-server restart was needed to boot the outbox worker.
+
+## Phase 4 — Waitlist and the offer cascade ✅
+
+**Changed**
+- `offerSeatToWaitlistHead` (cascade.ts) is the single primitive: claims the queue head with
+  `FOR UPDATE SKIP LOCKED`, reserves the seat AGAINST that entry (`reservedForEntryId`, offer TTL,
+  `offerToken`), enqueues the offer email in-tx — or returns the seat to availability if the queue
+  is empty / the show has started. Reused by the cancellation cascade and the expiry cascade.
+- `joinWaitlist`: FIFO, sold-out-only (effective availability), one active entry per user (partial
+  unique index → ALREADY_WAITLISTED). `withdrawWaitlist`: releases a live offer and cascades.
+- `acceptOffer`: validates the offer token **inside** the claiming transaction (row-locked), so
+  accept-vs-expire at the same instant has exactly one winner; converts to a WAITLIST_OFFER booking.
+  Enforces "can't convert both" in one place (rejects if the user holds a live hold in the category).
+- `expireOffersOnce`: idempotent sweep — re-locks + re-checks each entry, walks to the next person.
+- Routes: `POST/GET /api/waitlist`, `DELETE /api/waitlist/:id`, `GET /api/offers/:token`,
+  `POST /api/offers/:token/accept`. Offer-expiry sweep added to the scheduler.
+
+**Check** — ✅
+- `waitlist-cascade` proof: 5 users, 1 cancellation, offers expire in turn → **walked W1→W2→W3→W4→W5
+  in FIFO order, ≤1 live offer, seat never double-sold**; committed to `docs/proof/`.
+- Vitest **37 tests** (8 new): sold-out gate, unique, cascade-on-cancel, accept, expiry-cascade,
+  expired-accept, withdraw-cascade, queue-empties-returns-to-availability.
+
+**Broke / notes**
+- Shared test DB accumulated outbox events across runs, tipping one drain past its 50 limit. Fixed by
+  TRUNCATE-ing the test DB at setup and draining in a bounded loop — suites are now deterministic.

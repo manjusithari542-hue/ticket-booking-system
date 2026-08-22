@@ -19,10 +19,15 @@ describe("transactional outbox", () => {
   it("drains a booking.confirmed event to SENT with a provider message id", async () => {
     __setEmailProviderForTests(null); // default console provider
     const b = await book();
-    await runOutboxOnce(50);
-    const event = await prisma.outboxEvent.findUnique({
-      where: { dedupeKey: `booking.confirmed:${b.bookingId}` },
-    });
+    // Drain until our event is sent (robust to any backlog of pending events).
+    let event = null;
+    for (let i = 0; i < 10; i++) {
+      await runOutboxOnce(50);
+      event = await prisma.outboxEvent.findUnique({
+        where: { dedupeKey: `booking.confirmed:${b.bookingId}` },
+      });
+      if (event?.status === "SENT") break;
+    }
     expect(event?.status).toBe("SENT");
     expect(event?.providerMessageId).toBeTruthy();
   });
