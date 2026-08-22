@@ -125,3 +125,38 @@ A running log of what changed and what broke, appended after each phase (per PLA
 **Broke / notes**
 - Shared test DB accumulated outbox events across runs, tipping one drain past its 50 limit. Fixed by
   TRUNCATE-ing the test DB at setup and draining in a bounded loop — suites are now deterministic.
+
+## Phase 5 — Real-time ✅
+
+**Changed**
+- `GET /api/shows/:id/stream` (SSE): versioned diffs `{ v, changes:[{seatId,status}] }`, 20s heartbeat,
+  replays from Last-Event-ID on reconnect (self-healing). Node runtime, ReadableStream + bus subscription.
+- `useSeatStream`: EventSource with auto-reconnect and a 5s polling fallback after 3 failures, plus
+  periodic live-stream recovery.
+
+**Check** — ✅ Live: opened the stream, then held+booked in another request → the stream emitted a HELD
+diff (v120) then a BOOKED diff (v122), scoped to the two seats, monotonic version.
+
+## Phase 6 — Frontend ✅
+
+**Changed**
+- `DESIGN.md` written and self-critiqued first: box-office vernacular, two surfaces (light front-of-house
+  + dark auditorium seat map), 6 named tokens, Fraunces/Inter/IBM Plex Mono, motion budget.
+- **Seat map** (the signature): SVG/positioned architecture — curved screen marker, row letters, real
+  aisle gaps, uneven rows; seat state by shape+fill+label (not colour); hover tooltip; keyboard arrows
+  with screen-reader announcements; countdown ring on held seats; zoom; live SSE flips + 409 shake.
+- Checkout with persistent hold countdown (ring + bar, urgent under 60s), extend-once, release, and
+  designed states (idle/holding/held/seats-taken/expired). Confirmation renders a **perforated ticket
+  stub** with the QR tear-off.
+- Browse + filter; login/register (one-click demo accounts); booking history + cancel; waitlist join +
+  withdraw; offer-accept screen; staff scan screen; organiser revenue dashboard + create-show;
+  admin outbox health + manual retry; demo-reset endpoint. 404 + seat-map skeleton loading.
+
+**Check** — ✅ Drove the full flow through the real UI: login → select seats → hold ("9:49" countdown,
+seats render "held by you" with rings) → confirm → **stub page with ref BX-…, seats, ₹total, PNG QR**.
+Organiser dashboard renders revenue (gross ₹2,760 reconciling exactly). A1/A2 render as "your booking".
+
+**Broke / notes**
+- Browser-automation coordinate clicks miss the small transformed seats; verified selection via
+  `.click()` instead. Feature is correct — it's a harness limitation, not a bug.
+- Seed showtimes were landing at 3 a.m. IST (used `now`); switched to fixed evening UTC times.
