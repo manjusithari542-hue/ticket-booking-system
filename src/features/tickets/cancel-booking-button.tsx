@@ -34,7 +34,7 @@ export function CancelBookingButton({ bookingId }: { bookingId: string }) {
   }
   return (
     <div className="flex flex-col items-start gap-2">
-      <div className="text-sm text-[var(--muted)]">Cancel and release these seats? If there's a waitlist, they're offered on.</div>
+      <div className="text-sm text-[var(--muted)]">Cancel and release these seats? If there’s a waitlist, they’re offered on.</div>
       <div className="flex gap-2">
         <button onClick={cancel} disabled={busy} className="h-10 rounded-md bg-[var(--marquee)] px-4 text-sm text-white hover:bg-[#9d1026] disabled:opacity-50">
           {busy ? "Cancelling…" : "Yes, cancel"}

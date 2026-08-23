@@ -25,8 +25,8 @@ export default async function WaitlistPage() {
 
       <div className="mt-6 space-y-3">
         {entries.length === 0 ? (
-          <EmptyState title="You're not on any waitlists">
-            Join a sold-out show's waitlist and we'll offer you a seat the moment one frees up.
+          <EmptyState title="You’re not on any waitlists">
+            Join a sold-out show’s waitlist and we’ll offer you a seat the moment one frees up.
           </EmptyState>
         ) : (
           entries.map((e) => {

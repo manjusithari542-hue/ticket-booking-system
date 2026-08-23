@@ -146,7 +146,7 @@ export function SeatMap({
                     seat.priceMinor,
                     seat.currency as "INR",
                   )}, ${announce(v)}`}
-                  aria-pressed={selected}
+                  aria-selected={selected}
                   disabled={disabledSelect && !selected ? true : !selectable}
                   tabIndex={selectable ? 0 : -1}
                   onClick={() => selectable && onToggle(seat.seatId)}

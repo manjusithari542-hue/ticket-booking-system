@@ -41,8 +41,8 @@ export default async function BookingPage({
       {justBooked ? (
         <div className="mb-6 text-center">
           <Eyebrow>Booking confirmed</Eyebrow>
-          <h1 className="mt-2 font-display text-3xl text-[var(--ink)]">You're in.</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">We've emailed your QR ticket. Present it at the door.</p>
+          <h1 className="mt-2 font-display text-3xl text-[var(--ink)]">You’re in.</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">We’ve emailed your QR ticket. Present it at the door.</p>
         </div>
       ) : (
         <Link href="/account/tickets" className="mb-6 inline-block text-sm text-[var(--muted)] hover:text-[var(--ink)]">
