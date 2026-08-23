@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
 import { verifyPassword } from "@/lib/password";
@@ -34,15 +35,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     jwt: ({ token, user }) => {
       if (user) {
-        token.uid = user.id as string;
-        token.role = (user as { role: "CUSTOMER" | "ORGANISER" | "ADMIN" }).role;
+        const u = user as { id: string; role: Role };
+        token.uid = u.id;
+        token.role = u.role;
       }
       return token;
     },
     session: ({ session, token }) => {
       if (session.user) {
-        session.user.id = token.uid;
-        session.user.role = token.role;
+        session.user.id = token.uid as string;
+        session.user.role = token.role as Role;
       }
       return session;
     },

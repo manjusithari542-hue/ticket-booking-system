@@ -69,8 +69,11 @@ async function handleWaitlistOffer(event: OutboxEvent): Promise<SendResult> {
       show: { include: { venue: true } },
     },
   });
-  if (!entry || !entry.offerToken || !entry.offeredShowSeatId || !entry.offerExpiresAt) {
-    throw new Error(`waitlist entry ${entryId} is not in an offered state`);
+  // Terminal, not retryable: the offer already moved on (expired/converted/
+  // withdrawn) before we sent — correctly, no email goes out. Skip cleanly so it
+  // does not dead-letter.
+  if (entry?.status !== "OFFERED" || !entry.offerToken || !entry.offeredShowSeatId || !entry.offerExpiresAt) {
+    return { id: `skipped:stale-offer:${entryId}` };
   }
   const showSeat = await prisma.showSeat.findUnique({
     where: { id: entry.offeredShowSeatId },
