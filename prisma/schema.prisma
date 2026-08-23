@@ -13,7 +13,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // native for local dev; debian targets so the query engine is bundled for
+  // Render (Ubuntu) and the Debian-slim Docker image.
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
 datasource db {

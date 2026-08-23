@@ -1,0 +1,50 @@
+# Render blueprint. Deploy: push to GitHub, then "New → Blueprint" on Render and
+# point it at this repo. Creates a managed Postgres + a long-lived web service.
+#
+# Why Render (not Vercel): SSE needs a long-lived process and the reaper/outbox
+# run as an in-process scheduler. Serverless functions are short-lived and would
+# drop the stream and the scheduler. Use the Starter plan (not Free) for the web
+# service so it never spins down mid-stream.
+databases:
+  - name: ticketing-db
+    databaseName: ticketing
+    plan: free
+
+services:
+  - type: web
+    name: ticketing-web
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build
+    # Apply schema + raw constraints before traffic (idempotent).
+    preDeployCommand: npm run db:push
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ticketing-db
+          property: connectionString
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: QR_SECRET
+        generateValue: true
+      # Set these to the service's public URL after the first deploy.
+      - key: AUTH_URL
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: console # switch to "resend" + set RESEND_API_KEY for real email
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: Box Office <tickets@example.com>
+      - key: RUN_BACKGROUND_WORKERS
+        value: "true"
+      - key: HOLD_TTL_SECONDS
+        value: "600"
+      - key: OFFER_TTL_SECONDS
+        value: "600"
+      - key: NODE_VERSION
+        value: "22.11.0"
