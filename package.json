@@ -27,7 +27,8 @@
     "proof:ttl": "tsx scripts/concurrency/ttl-race.ts",
     "proof:waitlist": "tsx scripts/waitlist-cascade.ts",
     "proof:all": "tsx scripts/concurrency/run-all.ts",
-    "worker": "tsx scripts/worker-standalone.ts"
+    "worker": "tsx scripts/worker-standalone.ts",
+    "screenshots": "tsx scripts/screenshots.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -56,6 +57,7 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^9.18.0",
     "eslint-config-next": "^15.1.4",
+    "playwright": "^1.49.1",
     "postcss": "^8.4.49",
     "prisma": "^6.2.1",
     "tailwindcss": "^3.4.17",
