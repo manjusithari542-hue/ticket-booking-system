@@ -4,12 +4,12 @@
 ────────────────────────────────────────────────────────────────────────
   multi-seat.ts — 20 parallel overlapping 4-seat blocks
 ────────────────────────────────────────────────────────────────────────
-  started 2026-08-22T15:53:29.234Z
-  show="The Grand Budapest Hotel"  pool=[A3,A8,B1,B2,B3,B4,B5,B6]  requests=20 × 4 seats
+  started 2026-08-23T12:04:30.206Z
+  show="The Grand Budapest Hotel"  pool=[C8,C9,C10,D5,D6,D7,D8,D9]  requests=20 × 4 seats
   half the requests send seat IDs in REVERSED order (D7→D4) to
   mirror the classic deadlock setup; the service sorts before locking.
 
-  completed in 221ms
+  completed in 199ms
   outcomes: 2 success, 18 SEATS_TAKEN, 0 deadlock, 0 lock-timeout, 0 other
   winners held 8 seats total (2 × 4 = 8)
 

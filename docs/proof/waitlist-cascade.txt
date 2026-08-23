@@ -4,7 +4,7 @@
 ────────────────────────────────────────────────────────────────────────
   waitlist-cascade.ts — offer walks the queue, seat never double-sold
 ────────────────────────────────────────────────────────────────────────
-  started 2026-08-22T16:35:25.689Z
+  started 2026-08-23T12:04:47.209Z
   seat sold; queue positions = [1,2,3,4,5]
 
   offered order matched waiters: W1 → W2 → W3 → W4 → W5
@@ -12,7 +12,7 @@
 
   assertions:
   [PASS] queue positions were 1..5: got [1,2,3,4,5], expected [1,2,3,4,5]
-  [PASS] offer walked the queue in FIFO order: got ["cmt4lne4i0006f3lsmkhmyxhn","cmt4lne3n0002f3lsenjukoyj","cmt4lne4i0004f3ls9c322wi4","cmt4lne4i0005f3lsqd4z1ewf","cmt4lne490003f3lsezf1cu4m"], expected ["cmt4lne4i0006f3lsmkhmyxhn","cmt4lne3n0002f3lsenjukoyj","cmt4lne4i0004f3ls9c322wi4","cmt4lne4i0005f3lsqd4z1ewf","cmt4lne490003f3lsezf1cu4m"]
+  [PASS] offer walked the queue in FIFO order: got ["cmt5rf7650003f3qs6bsp0c1g","cmt5rf7660004f3qsdb1heyx0","cmt5rf7570002f3qsxc6a5btx","cmt5rf7660005f3qsi362cv22","cmt5rf76b0006f3qsaiwjsw13"], expected ["cmt5rf7650003f3qs6bsp0c1g","cmt5rf7660004f3qsdb1heyx0","cmt5rf7570002f3qsxc6a5btx","cmt5rf7660005f3qsi362cv22","cmt5rf76b0006f3qsaiwjsw13"]
   [PASS] never more than one live offer for the seat: got 1, expected 1
   [PASS] seat never double-sold (max BOOKED at once): got 1, expected 1
   [PASS] W1..W4 expired: got ["EXPIRED","EXPIRED","EXPIRED","EXPIRED"], expected ["EXPIRED","EXPIRED","EXPIRED","EXPIRED"]

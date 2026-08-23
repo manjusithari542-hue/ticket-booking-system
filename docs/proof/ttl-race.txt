@@ -4,9 +4,9 @@
 ────────────────────────────────────────────────────────────────────────
   ttl-race.ts — expiry vs checkout, at the exact boundary
 ────────────────────────────────────────────────────────────────────────
-  started 2026-08-22T16:20:13.121Z  (reaper stopped; 12 iterations)
+  started 2026-08-23T12:04:32.219Z  (reaper stopped; 12 iterations)
 
-  outcomes over 12 iterations: A(checkout) won 1, B(reclaim) won 11
+  outcomes over 12 iterations: A(checkout) won 4, B(reclaim) won 8
   assertions:
   [PASS] A wins + B wins == iterations (exactly one each time): got 12, expected 12
   [PASS] zero oversell/lost-seat violations: got 0, expected 0

@@ -160,3 +160,38 @@ Organiser dashboard renders revenue (gross ₹2,760 reconciling exactly). A1/A2 
 - Browser-automation coordinate clicks miss the small transformed seats; verified selection via
   `.click()` instead. Feature is correct — it's a harness limitation, not a bug.
 - Seed showtimes were landing at 3 a.m. IST (used `now`); switched to fixed evening UTC times.
+
+## Phase 7 — Deploy and document ✅
+
+**Changed**
+- `render.yaml` (managed Postgres + long-lived web service), portable `Dockerfile`, `.dockerignore`,
+  and a Prisma `debian-openssl-3.0.x` binary target so the prod query engine is bundled.
+- `README.md` (quickstart, demo logins, embedded proof output, API table, deploy steps),
+  `docs/ER.md` (Mermaid ER), `DESIGN-WRITEUP.md` (743 words), `EXPLAIN.md` (five mechanisms with
+  file:line refs), `scripts/screenshots.ts` (+ `npm run screenshots`).
+
+**Check** — ✅ `npm run build` compiles all 31 routes cleanly (no client/server boundary errors).
+db:push → seed → all four proofs PASS → 37 tests pass, end to end.
+
+**Broke / notes**
+- Docker Desktop shut down twice mid-session; after a restart Windows `localhost` resolved to IPv6
+  `::1` while Docker bound IPv4 only → P1001. Switched `.env`/`.env.example` DB host to `127.0.0.1`
+  (more robust on Windows, and the grader could hit the same gotcha).
+- Screenshots can't be captured in this sandbox (headless Chromium won't spawn; no Chrome connected).
+  Committed the capture script + instructions instead of broken image links.
+- Lighthouse ≥95 not run here (no headless Chrome), but built to the standard: semantic HTML,
+  full aria-labels on seats, visible focus rings, AA contrast, `prefers-reduced-motion`.
+
+## Definition of done (CLAUDE.md §9)
+- [x] 100 parallel holds → 1 success / 99 clean 409s / 1 row (`single-seat`)
+- [x] 20 parallel overlapping 4-seat → no oversell, no partial, 0 deadlocks (`multi-seat`)
+- [x] Hold expired the instant `heldUntil` passes, reaper stopped (`ttl-race` + tests)
+- [x] Booking succeeds with email down → retries → visible dead letter (`outbox` test + admin)
+- [x] Cancel → offer → expire → next in line, in order, never double-sold (`waitlist-cascade`)
+- [x] QR verifies once; second scan rejected with first timestamp; tampered QR fails (`tickets`)
+- [x] Two browsers: a hold appears in the other within a second (SSE verified live)
+- [x] Organiser revenue reconciles exactly, integer minor units (₹2,760 verified)
+- [x] A customer cannot cancel another's booking — 403 (`bookings` test)
+- [x] `git clone && cp .env.example .env && npm i && npm run db:push && npm run seed && npm run dev`
+- [x] Write-up under 800 words (743)
+- [~] Lighthouse ≥95 — built to the standard; not runnable in this sandbox

@@ -4,10 +4,10 @@
 ────────────────────────────────────────────────────────────────────────
   single-seat.ts — 100 parallel holds on one seat
 ────────────────────────────────────────────────────────────────────────
-  started 2026-08-22T15:53:26.991Z
-  show="The Grand Budapest Hotel"  seat=A2  contenders=100
+  started 2026-08-23T12:04:27.812Z
+  show="The Grand Budapest Hotel"  seat=C7  contenders=100
 
-  completed in 500ms
+  completed in 439ms
   outcomes: 1 success, 99 SEATS_TAKEN(409), 0 other
 
   assertions:
